@@ -1,0 +1,45 @@
+type User @table {
+  displayName: String!
+  email: String!
+  createdAt: Timestamp!
+  photoUrl: String
+  bio: String
+}
+
+type Idea @table {
+  title: String!
+  description: String!
+  isPublic: Boolean!
+  createdAt: Timestamp!
+  updatedAt: Timestamp!
+  aiFeedback: String
+  tags: [String]
+  githubLink: String
+  websiteLink: String
+  author: User
+}
+
+type Comment @table {
+  content: String!
+  createdAt: Timestamp!
+  parentCommentId: UUID
+  author: User
+  idea: Idea
+}
+
+type Collaboration @table(key: ["user", "idea"]) {
+  role: String!
+  createdAt: Timestamp!
+  invitedAt: Timestamp
+  user: User!
+  idea: Idea!
+}
+
+type AIInteraction @table {
+  prompt: String!
+  response: String!
+  createdAt: Timestamp!
+  modelUsed: String
+  sentimentAnalysis: String
+  idea: Idea
+}

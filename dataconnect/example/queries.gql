@@ -1,0 +1,58 @@
+# Query to fetch an idea by its ID, accessible to all logged-in users.
+query GetIdeaById($id: UUID!) @auth(level: USER, insecureReason: "This operation is safe to expose to all logged in users.") {
+  idea(id: $id) {
+    id
+    title
+    description
+    isPublic
+    createdAt
+    updatedAt
+    aiFeedback
+    tags
+    githubLink
+    websiteLink
+    author {
+      id
+      displayName
+      email
+    }
+  }
+}
+
+# Mutation to create a new idea, restricted to logged-in users.
+mutation CreateIdea($title: String!, $description: String!, $isPublic: Boolean!, $tags: [String!], $githubLink: String, $websiteLink: String) @auth(level: USER) {
+  idea_insert(data: {
+    title: $title,
+    description: $description,
+    isPublic: $isPublic,
+    tags: $tags,
+    githubLink: $githubLink,
+    websiteLink: $websiteLink,
+    authorId_expr: "auth.uid",
+    createdAt_expr: "request.time",
+    updatedAt_expr: "request.time"
+  })
+}
+
+# Query to list all public ideas, accessible to anyone.
+query ListPublicIdeas @auth(level: PUBLIC, insecureReason: "This operation is safe to expose to the public") {
+  ideas(where: {isPublic: {eq: true}}) {
+    id
+    title
+    description
+    tags
+    author {
+      displayName
+    }
+  }
+}
+
+# Mutation to add a comment to an idea, restricted to logged-in users.
+mutation AddCommentToIdea($ideaId: UUID!, $content: String!) @auth(level: USER) {
+  comment_insert(data: {
+    ideaId: $ideaId,
+    content: $content,
+    authorId_expr: "auth.uid",
+    createdAt_expr: "request.time"
+  })
+}

@@ -35,8 +35,10 @@ export const ProjectStrategist = ({ activeEnergy }: { activeEnergy: string }) =>
     try {
       const data = await generateRoadmap(concept);
       setProjectData(data);
-    } catch (error) {
-      alert("Failed to generate roadmap. Please check your API key.");
+    } catch (error: any) {
+      console.error("Roadmap Generation Detail:", error);
+      const errorMessage = error?.message || "Check your internet connection and API key.";
+      alert(`Aurora encountered an error: ${errorMessage}\n\nPlease check the console (F12) for details.`);
     } finally {
       setIsGenerating(false);
     }

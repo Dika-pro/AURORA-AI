@@ -1,10 +1,20 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
 
-const genAI = new GoogleGenerativeAI(import.meta.env.VITE_GEMINI_API_KEY);
+const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
+
+if (!apiKey) {
+  console.error("VITE_GEMINI_API_KEY is missing in your .env file!");
+}
+
+const genAI = new GoogleGenerativeAI(apiKey || "");
 
 export const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
 
 export const generateRoadmap = async (concept: string) => {
+  if (!apiKey) {
+    throw new Error("Missing API Key. Please add VITE_GEMINI_API_KEY to your .env file.");
+  }
+
   const prompt = `
     You are Aurora AI, a strategic project consultant. 
     The user has a project concept: "${concept}"
@@ -26,14 +36,21 @@ export const generateRoadmap = async (concept: string) => {
         }
       ]
     }
+    Important: Return ONLY the JSON object. Do not add any conversational text.
   `;
 
   try {
     const result = await model.generateContent(prompt);
     const response = await result.response;
     const text = response.text();
-    // Clean JSON if needed (Gemini sometimes adds markdown blocks)
-    const cleanedText = text.replace(/```json|```/g, "").trim();
+    
+    // Improved JSON extraction: find the first { and last }
+    const jsonMatch = text.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) {
+      throw new Error("AI failed to return a valid JSON structure.");
+    }
+
+    const cleanedText = jsonMatch[0];
     return JSON.parse(cleanedText);
   } catch (error) {
     console.error("AI Generation Error:", error);
